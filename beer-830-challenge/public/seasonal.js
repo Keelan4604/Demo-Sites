@@ -4,10 +4,12 @@
      full    = strip + corner piece + elf/extra + falling snow/twinkle (food, gifts, beer)
      light   = strip + corner piece + elf/extra, nothing moves (dashboard, portfolio)
      minimal = thin strip + one small piece (news)
+     data-bottom="64" lifts the bottom pieces above a fixed bottom menu.
    Test any theme with ?theme=christmas (or halloween, thanksgiving, newyear, valentine,
    stpatrick, easter, july4). ?theme=off hides it. Clicks always pass through. */
 (function () {
   var me = document.currentScript, level = (me && me.dataset.level) || 'light';
+  var lift = +((me && me.dataset.bottom) || 0);   // data-bottom="64" keeps pieces above a bottom menu
   var q = new URLSearchParams(location.search).get('theme');
   var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
   var day = Math.floor(now / 864e5 - now.getTimezoneOffset() / 1440);   // local day number
@@ -129,7 +131,7 @@
   var still = level !== 'full' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   var css = '.sz-d{position:fixed;pointer-events:none;z-index:2147483000;line-height:0}' +
     '.sz-strip{top:0;left:0;right:0;height:' + (level === 'minimal' ? 16 : 22) + 'px;background-repeat:repeat-x;background-size:auto 100%}' +
-    '.sz-corner{bottom:6px;left:6px;transform-origin:bottom left}' +
+    '.sz-corner{bottom:' + (6 + lift) + 'px;left:6px;transform-origin:bottom left}' +
     '.sz-flake{top:-20px;font-size:14px;line-height:1;opacity:.75;animation:sz-fall linear infinite}' +
     '@keyframes sz-fall{to{transform:translate(30px,105vh) rotate(200deg)}}' +
     '.sz-tw{animation:sz-tw 2.4s ease-in-out infinite alternate}@keyframes sz-tw{from{filter:brightness(1)}to{filter:brightness(1.35) saturate(1.3)}}' +
@@ -148,10 +150,10 @@
     if (T.elf) {
       // The elf moves to a new spot every day.
       var spots = [
-        'bottom:4px;right:12px',                                  // sitting bottom right
-        'bottom:4px;left:58px',                                   // sitting beside the tree
+        'bottom:' + (4 + lift) + 'px;right:12px',                                  // sitting bottom right
+        'bottom:' + (4 + lift) + 'px;left:58px',                                   // sitting beside the tree
         'top:55%;right:-14px;transform:rotate(-90deg)',           // peeking in from the right edge
-        'bottom:-34px;left:46%',                                  // popping up from the bottom
+        'bottom:' + (lift - 34) + 'px;left:46%',                                  // popping up from the bottom
         'top:62%;left:-14px;transform:rotate(90deg)'              // peeking in from the left edge
       ];
       add('sz-x', ELF, spots[((day % spots.length) + spots.length) % spots.length]);
